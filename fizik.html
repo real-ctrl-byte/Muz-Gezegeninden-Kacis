@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muz Gezegeni'ne Kaçış 🍌</title>
+<meta name="description" content="Fizik bilginle Muz Gezegeni'ne ulaş! Radyoaktivite ve özel görelilik sorularıyla komik bir uzay macerası.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Muz Gezegeni'ne Kaçış 🍌">
+<meta property="og:description" content="Fizik bilginle Muz Gezegeni'ne ulaş! Radyoaktivite ve özel görelilik sorularıyla komik bir uzay macerası.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍌%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#171a3a;--bg2:#232857;--ink:#fff7d6;--mute:#a9aee0;--ban:#ffd43b;--ok:#69db7c;--bad:#ff6b6b;--line:#3a4090}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:17px/1.5 "Bricolage Grotesque",system-ui,sans-serif;
+background:radial-gradient(circle at 20% 10%,#2c3270 0,transparent 40%),radial-gradient(circle at 85% 90%,#3a2a6a 0,transparent 35%),var(--bg)}
+main{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:20px 16px 50px}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+h1{font-size:clamp(2rem,7vw,3.2rem);line-height:1.05;margin:10px 0;font-weight:800;color:var(--ban);letter-spacing:-.5px}
+.card{background:rgba(35,40,87,.84);backdrop-filter:blur(6px);border:2px solid var(--line);border-radius:18px;padding:20px;margin-top:14px}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800}
+.track{position:relative;height:44px;margin:12px 0;border-bottom:3px dashed var(--line)}
+#rk{position:absolute;bottom:-6px;left:0;font-size:2rem;transition:left .6s cubic-bezier(.3,1.4,.5,1);transform:rotate(45deg)}
+#pl{position:absolute;right:0;bottom:-6px;font-size:2.2rem}
+.q{font-size:1.2rem;font-weight:800;margin:6px 0 14px}
+.sc{color:var(--mute);font-size:.95rem;margin:0 0 4px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:#1b1f4a;color:var(--ink);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ban)}
+.opt.ok{background:#1f5a2e;border-color:var(--ok)}
+.opt.bad{background:#6b2430;border-color:var(--bad)}
+.opt:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--ban);outline-offset:2px}
+.go{background:var(--ban);color:#2b2200;border:0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:800;cursor:pointer;margin-top:10px}
+#fb{margin-top:12px;padding:12px;border-radius:12px;background:#12153a}
+#fb[hidden]{display:none}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.big{font-size:4rem;text-align:center;margin:0}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}#rk{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<main>
+<h1>Muz Gezegeni'ne Kaçış 🍌</h1>
+
+<div id="start" class="card">
+<p class="big">🚀</p>
+<p>Kaptan Proton'un gemisinin reaktörü bozuldu ve tek umut, Muz Gezegeni. Yolda her kriz bir fizik sorusu. Doğru bilirsen gemi ilerler, yanlış bilirsen reaktör bir kalp kaybeder. 3 kalbin var. Kalbin biterse gemi bir <i>atom altı parçacığa</i> dönüşür.</p>
+<button class="go" id="bt">Motorları çalıştır</button>
+</div>
+
+<div id="game" class="card" hidden>
+<div class="hud"><span id="lv"></span><span id="sc2"></span></div>
+<div class="track"><span id="rk">🚀</span><span id="pl">🍌</span></div>
+<p class="sc" id="sit"></p>
+<p class="q" id="q"></p>
+<div id="ops"></div>
+<div id="fb" hidden></div>
+<button class="go" id="nx" hidden>Devam</button>
+</div>
+
+<div id="end" class="card" hidden></div>
+</main>
+
+<script>
+const Q=[
+["Mutfakta bir muzu kesince sayaç tık tık ötmeye başladı.","Muz neden çok az da olsa radyoaktiftir?",["İçinde doğal radyoaktif Potasyum-40 bulunduğu için","Kurşunla kaplandığı için","Çok olgunlaştığı için","Güneş ışığı emdiği için"],0,"Muz potasyumca zengindir ve potasyumun küçük bir kısmı radyoaktif K-40'tır. Doz zararsızdır, muz yemeye devam."],
+["Reaktör bir parçacık fırlattı. Parçacık 2 proton ve 2 nötrondan oluşuyor.","Bu parçacık hangisidir?",["Alfa parçacığı (helyum çekirdeği)","Beta parçacığı (elektron)","Gama ışını (foton)","Tek bir nötron"],0,"Alfa = 2 proton + 2 nötron. Ağır ve yavaştır, bir kağıt bile durdurur. Fiziğin en kibar tehdididir."],
+["Reaktörden yüksek enerjili gama ışınları sızıyor.","Gama ışınlarını en iyi hangi malzeme durdurur?",["Kalın kurşun veya beton","Bir yaprak kağıt","İnce alüminyum folyo","Pembe battaniye"],0,"Gama çok geçirgendir. Kağıt, folyo ve battaniye ona gülümser, kalın kurşun ve beton ise onu ciddiye alır."],
+["Yedek yakıttan 80 g var ve yarı ömrü 4 gün.","12 gün sonra kaç gram yakıt kalır?",["10 g","20 g","40 g","0 g"],0,"12 gün = 3 yarı ömür: 80 → 40 → 20 → 10 g. Formülde hiç sıfıra inmez, gerçekte son atom da bir gün bozunur."],
+["²³⁸₉₂X çekirdeği 2 alfa ve 1 beta bozunumu yaptı.","Oluşan çekirdeğin atom numarası (Z) kaçtır?",["89","88","90","86"],0,"Alfa Z'yi 2 azaltır, beta 1 artırır: 92 − 2×2 + 1 = 89. Kütle numarası da 238 − 8 = 230 olur."],
+["Çekirdekte bir nötron beta bozunumuna uğruyor.","Bu sırada ne olur?",["Nötron; proton ve elektrona dönüşür, Z 1 artar","Proton; nötrona dönüşür, Z 1 azalır","Çekirdek 2 proton kaybeder","Hiçbir şey olmaz, sadece ısınır"],0,"n → p + e⁻. Çekirdekte bir nötron 'ben aslında protonmuşum' deyip elektronunu fırlatır."],
+["Gemi, Güneş gibi enerji üretmek istiyor.","Güneş'te enerji hangi olayla üretilir?",["Füzyon: hafif çekirdekler birleşir","Fisyon: ağır çekirdek bölünür","Kimyasal yanma","Alfa bozunumu"],0,"Güneş hidrojeni helyuma çevirir (füzyon). Fisyon ise nükleer santrallerde olur."],
+["Bir nötron bir çekirdeği bölüyor. Açığa çıkan nötronlar başka çekirdekleri bölüyor, onlar da başkalarını...","Bu art arda gelen olaya ne denir?",["Zincirleme tepkime","Yarı ömür","Beta bozunumu","Kütle çekimi"],0,"Dedikodu gibi: biri iki kişiye söyler, onlar dört kişiye. Kontrolsüz olursa kötü biter, kontrollü olursa elektrik üretir."],
+["Eski bilim insanları ışığın 'eter' denen görünmez bir ortamda ilerlediğini sanıyordu.","Michelson-Morley deneyinin sonucu nedir?",["Eter bulunamadı; ışık hızı her yönde aynı çıktı","Eter bulundu ve ışık yavaşladı","Işık sesten yavaş çıktı","Deney hiç yapılamadı"],0,"Hiçbir fark bulunamadı. Bu 'başarısızlık', fiziğin en ünlü başarısızlığıdır ve görelilik kapısını açtı."],
+["Saatte 60 km hızla giden trende Ayşe el fenerini yakıyor.","Yerdeki gözlemci ışığın hızını ne ölçer?",["c (ışık hızı), trenin hızı eklenmez","c + 60 km/sa","c − 60 km/sa","Işık trenle birlikte durur"],0,"Işığın hızı herkes için aynıdır: c. Işığa 'tren hızı bonusu' yok."],
+["Kaptan, 0,6c hızla giden gemide kendi saatine göre 10 yıl geçirdi. Bu hızda γ = 1,25.","Dünya'da kaç yıl geçmiştir?",["12,5 yıl","8 yıl","10 yıl","20 yıl"],0,"Dünya'da 10 × 1,25 = 12,5 yıl geçer. Kaptan gençlik iksiri bulmadı, sadece hızlı gitti."],
+["10 m uzunluğundaki gemi, yerdeki gözlemcinin yanından 0,8c hızla geçiyor. Bu hızda γ = 5/3.","Gözlemci gemiyi kaç metre ölçer?",["6 m","10 m","16,7 m","8 m"],0,"L = L₀/γ = 10 / (5/3) = 6 m. Hızlı giderken zayıf görünmek mümkün."],
+["Son kriz: 1 gram (10⁻³ kg) yakıtın tamamı enerjiye dönüşüyor.","E = mc² ile kaç joule enerji açığa çıkar? (c = 3×10⁸ m/s)",["9 × 10¹³ J","9 × 10⁸ J","3 × 10⁸ J","1 J"],0,"10⁻³ × (3×10⁸)² = 9×10¹³ J. Bir gram madde, küçük bir şehri aydınlatacak enerji taşır."]
+];
+const OK=["Dahisin! 🎉","Tam isabet! 🔥","Einstein kıskandı. 😎","Gemi güldü, motor sevindi. 🚀"];
+const NO=["Aaa, reaktör hıçkırdı. 💥","Schrödinger'in kedisi bile bunu bilirdi. 🐈","Yarı ömrün yarısı gitti. 😬","Muz bile üzüldü. 🍌"];
+const R=a=>a[Math.floor(Math.random()*a.length)],$=i=>document.getElementById(i);
+let i,hp,pts,combo,list;
+function shuf(o,c){const a=o.map((t,k)=>[t,k===c]);for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+$('bt').onclick=()=>{i=0;hp=3;pts=0;combo=0;$('start').hidden=true;$('end').hidden=true;$('game').hidden=false;show()};
+function hud(){$('lv').textContent='🔋'.repeat(hp)+'🪫'.repeat(3-hp);$('sc2').textContent='Puan '+pts+(combo>1?'  🔥x'+combo:'');
+  const w=$('game').querySelector('.track').clientWidth-48;$('rk').style.left=(w*i/Q.length)+'px'}
+function show(){
+  hud();const [s,q,o,c]=Q[i];$('sit').textContent='Kriz '+(i+1)+'/'+Q.length+': '+s;$('q').textContent=q;
+  $('fb').hidden=true;$('nx').hidden=true;$('ops').innerHTML='';
+  shuf(o,c).forEach(([t,ok])=>{const b=document.createElement('button');b.className='opt';b.textContent=t;b.onclick=()=>pick(b,ok);b.dataset.ok=ok;$('ops').appendChild(b)});
+}
+function pick(b,ok){
+  document.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.ok==='true')x.classList.add('ok')});
+  let m;
+  const e=Q[i][4];
+  if(ok){combo++;pts+=100+(combo>1?combo*20:0);m=R(OK)}
+  else{combo=0;hp--;b.classList.add('bad');$('game').classList.add('shake');setTimeout(()=>$('game').classList.remove('shake'),400);m=R(NO)}
+  i++;fx(ok);
+  $('fb').innerHTML='<b>'+m+'</b><br>'+e;$('fb').hidden=false;hud();
+  const done=hp<=0||i>=Q.length;$('nx').textContent=done?'Sonucu gör':'Devam';$('nx').hidden=false;
+  $('nx').onclick=()=>done?fin():show();
+}
+function fin(){
+  $('game').hidden=true;const e=$('end');e.hidden=false;const win=hp>0&&i>=Q.length;
+  const rank=!win?['Atom altı parçacık','Gemi bozunuma uğradı. Sorun değil, yarı ömür kuralı: bir dahaki sefere yarısını daha iyi bilirsin. 😄','⚛️']
+   :pts>=1200?['Baş Nobelci','Muz Gezegeni seni kral ilan etti. Muzlar sana kök hücreden bile sadık.','👑']
+   :pts>=900?['Kaptan Proton Onuruna','Gezegene indin. Muzları kıskandıracak kadar parlaksın.','🍌']
+   :['Muz Gezegeni Turisti','Kıl payı yetiştin. Reaktör hala sıcak, sen de.','🛸'];
+  e.innerHTML='<p class="big">'+rank[2]+'</p><h2 style="margin:0;text-align:center">'+rank[0]+'</h2><p style="text-align:center">'+rank[1]+'</p><p style="text-align:center"><b>Puan: '+pts+'</b> &nbsp; 🔋 '+hp+'/3</p><p style="text-align:center"><button class="go" id="again">Tekrar oyna</button></p>';
+  $('again').onclick=()=>$('bt').click();
+}
+addEventListener('resize',()=>{if(!$('game').hidden)hud()});
+
+/* arka plan */
+const bg=$('bg'),g=bg.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,warp=1,flash=0,fc='255,107,107',T=0;
+const stars=[],objs=[],shoot=[];
+function rs(){W=bg.width=innerWidth;H=bg.height=innerHeight}
+rs();addEventListener('resize',rs);
+for(let k=0;k<160;k++)stars.push({x:Math.random(),y:Math.random(),z:.15+Math.random()*.85,p:Math.random()*6});
+const kinds=['atom','atom','atom','🍌','🍌','🚀','🛸','☄️'];
+for(let k=0;k<9;k++)objs.push({k:kinds[k%kinds.length],x:Math.random(),y:Math.random(),vx:.00008+Math.random()*.00025,vy:(Math.random()-.5)*.00008,s:22+Math.random()*26,r:Math.random()*6,vr:(Math.random()-.5)*.012});
+function fx(ok){if(ok){warp=9;fc='105,219,124'}else{fc='255,107,107'}flash=1}
+function atom(x,y,s,t){
+  g.save();g.translate(x,y);g.lineWidth=1.3;g.strokeStyle='rgba(255,247,214,.35)';
+  for(let o=0;o<3;o++){g.save();g.rotate(o*Math.PI/3+t*.2);g.beginPath();g.ellipse(0,0,s,s*.38,0,0,6.3);g.stroke();
+    g.fillStyle='#ffd43b';g.beginPath();g.arc(Math.cos(t*1.6+o*2.1)*s,Math.sin(t*1.6+o*2.1)*s*.38,3,0,6.3);g.fill();g.restore()}
+  g.fillStyle='#ff922b';g.beginPath();g.arc(0,0,s*.2,0,6.3);g.fill();g.restore();
+}
+function frame(){
+  T+=.016;g.clearRect(0,0,W,H);
+  const prog=typeof i==='number'?i/Q.length:0;
+  /* gezegen */
+  const pr=Math.min(W,H)*(.16+.34*prog),px=W*.88,py=H*1.02,gl=g.createRadialGradient(px,py,pr*.8,px,py,pr*1.9);
+  gl.addColorStop(0,'rgba(255,212,59,.28)');gl.addColorStop(1,'rgba(255,212,59,0)');g.fillStyle=gl;g.fillRect(0,0,W,H);
+  const pg=g.createRadialGradient(px-pr*.3,py-pr*.4,pr*.1,px,py,pr);pg.addColorStop(0,'#ffe566');pg.addColorStop(1,'#e8890c');
+  g.fillStyle=pg;g.beginPath();g.arc(px,py,pr,0,6.3);g.fill();
+  g.fillStyle='rgba(120,70,0,.18)';[[-.3,-.35,.12],[.25,-.5,.08],[-.55,-.1,.07]].forEach(c=>{g.beginPath();g.arc(px+c[0]*pr,py+c[1]*pr,c[2]*pr,0,6.3);g.fill()});
+  /* yıldızlar */
+  stars.forEach(s=>{s.x-=s.z*.0006*warp;if(s.x<0){s.x=1;s.y=Math.random()}
+    const a=.4+.6*Math.abs(Math.sin(T*1.5+s.p)),L=warp>2?s.z*warp*2.2:0;
+    g.fillStyle='rgba(255,247,214,'+a*s.z+')';g.fillRect(s.x*W,s.y*H,1+s.z*1.6+L,1+s.z*1.2)});
+  warp+=(1-warp)*.05;
+  /* gelip geçen yıldız */
+  if(Math.random()<.004)shoot.push({x:Math.random()*W,y:Math.random()*H*.5,l:0});
+  for(let k=shoot.length-1;k>=0;k--){const m=shoot[k];m.x+=9;m.y+=4;m.l++;
+    g.strokeStyle='rgba(255,255,255,'+(1-m.l/40)+')';g.lineWidth=2;g.beginPath();g.moveTo(m.x,m.y);g.lineTo(m.x-50,m.y-22);g.stroke();if(m.l>40)shoot.splice(k,1)}
+  /* süzülen nesneler */
+  objs.forEach(o=>{o.x+=o.vx*(1+warp*.3);o.y+=o.vy;o.r+=o.vr;if(o.x>1.08){o.x=-.08;o.y=Math.random()}
+    const x=o.x*W,y=o.y*H;
+    if(o.k==='atom')atom(x,y,o.s,T+o.r);
+    else{g.save();g.globalAlpha=.55;g.translate(x,y);g.rotate(o.r);g.font=o.s+'px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(o.k,0,0);g.restore()}});
+  if(flash>.01){g.fillStyle='rgba('+fc+','+flash*.22+')';g.fillRect(0,0,W,H);flash*=.9}
+  if(!still)requestAnimationFrame(frame);
+}
+frame();
+
+</script>
+</body>
+</html>
